@@ -8,6 +8,13 @@ pendientes; `1.0.0` cuando los Bloques 0-12 de `CLAUDE.md` estén completos).
 
 ## [Unreleased]
 
+## [1.0.0-rc.1] - 2026-12-21
+
+> **Release candidate de 1.0.0.** Se publica con el dist-tag `rc`
+> (`pnpm add @bip-design-systems/angular@rc`); `latest` sigue en `0.2.0` hasta la `1.0.0`. No
+> hay cambios de API respecto a `0.2.0`: los Bloques 0-12 están completos y esta versión congela
+> la superficie pública para validarla en una app real antes de la estable.
+
 ### Changed
 
 - Limpieza interna previa a `1.0.0`, sin cambios de API pública: los `@ViewChild` pasan a
