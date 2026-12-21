@@ -3,7 +3,6 @@ import {
   Component,
   booleanAttribute,
   computed,
-  effect,
   input,
   model,
 } from '@angular/core';
@@ -66,9 +65,7 @@ export class BipRadioGroup extends BipFormControlBase implements ControlValueAcc
 
   constructor() {
     super();
-    effect(() => {
-      this.explicitError.set(this.error() ? this.errorMessage() || 'error' : null);
-    });
+    this.trackExplicitError(this.error, this.errorMessage);
   }
 
   writeValue(value: string | null): void {

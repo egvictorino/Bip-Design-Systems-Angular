@@ -3,7 +3,6 @@ import {
   Component,
   booleanAttribute,
   computed,
-  effect,
   model,
   signal,
   input as ngInput,
@@ -120,9 +119,7 @@ export class BipInput extends BipFormControlBase implements ControlValueAccessor
 
   constructor() {
     super();
-    effect(() => {
-      this.explicitError.set(this.error() ? this.errorMessage() || 'error' : null);
-    });
+    this.trackExplicitError(this.error, this.errorMessage);
   }
 
   writeValue(value: string): void {

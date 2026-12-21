@@ -118,9 +118,7 @@ export class BipCheckbox extends BipFormControlBase implements ControlValueAcces
 
   constructor() {
     super();
-    effect(() => {
-      this.explicitError.set(this.resolvedError() ? this.errorMessage() || 'error' : null);
-    });
+    this.trackExplicitError(this.resolvedError, this.errorMessage);
     effect(() => {
       const el = this.nativeInput()?.nativeElement;
       if (el) el.indeterminate = this.indeterminate();

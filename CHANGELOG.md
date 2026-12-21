@@ -8,6 +8,12 @@ pendientes; `1.0.0` cuando los Bloques 0-12 de `CLAUDE.md` estén completos).
 
 ## [Unreleased]
 
+### Changed
+
+- Limpieza interna previa a `1.0.0`, sin cambios de API pública: los `@ViewChild` pasan a
+  `viewChild()`/`viewChild.required()` y el cómputo de `explicitError` de los controles de
+  formulario se centraliza en `BipFormControlBase.trackExplicitError()`.
+
 ## [0.2.0] - 2026-11-25
 
 > **Migración desde 0.1.0.** Revisa tus estilos propios antes de actualizar:
