@@ -5,7 +5,7 @@ import {
   Injector,
   OnDestroy,
   TemplateRef,
-  ViewChild,
+  viewChild,
   ViewContainerRef,
   type WritableSignal,
   booleanAttribute,
@@ -103,13 +103,12 @@ export class BipTimePicker extends BipFormControlBase implements ControlValueAcc
 
   private onChange: (value: string) => void = () => {};
 
-  @ViewChild('triggerRef') private readonly triggerRef?: ElementRef<HTMLButtonElement>;
-  @ViewChild('textInputRef') private readonly textInputRef?: ElementRef<HTMLInputElement>;
+  private readonly triggerRef = viewChild<ElementRef<HTMLButtonElement>>('triggerRef');
+  private readonly textInputRef = viewChild<ElementRef<HTMLInputElement>>('textInputRef');
   /** Trigger + (en modo texto) input y botón del reloj: clic en cualquiera no cuenta como "fuera". */
-  @ViewChild('triggerWrapperRef', { static: true })
-  private readonly triggerWrapperRef!: ElementRef<HTMLElement>;
-  @ViewChild('panelTemplate', { static: true })
-  private readonly panelTemplate!: TemplateRef<unknown>;
+  private readonly triggerWrapperRef =
+    viewChild.required<ElementRef<HTMLElement>>('triggerWrapperRef');
+  private readonly panelTemplate = viewChild.required<TemplateRef<unknown>>('panelTemplate');
 
   private readonly viewContainerRef = inject(ViewContainerRef);
   private readonly bipOverlay = inject(BipOverlay);
@@ -162,9 +161,7 @@ export class BipTimePicker extends BipFormControlBase implements ControlValueAcc
 
   constructor() {
     super();
-    effect(() => {
-      this.explicitError.set(this.error() ? this.errorMessage() || 'error' : null);
-    });
+    this.trackExplicitError(this.error, this.errorMessage);
     effect(() => {
       const open = this.isOpen();
       untracked(() => {
@@ -278,8 +275,8 @@ export class BipTimePicker extends BipFormControlBase implements ControlValueAcc
   protected closePanel(refocusTrigger = false): void {
     this.isOpen.set(false);
     if (refocusTrigger) {
-      if (this.inputMode() === 'text') this.textInputRef?.nativeElement.focus();
-      else this.triggerRef?.nativeElement.focus();
+      if (this.inputMode() === 'text') this.textInputRef()?.nativeElement.focus();
+      else this.triggerRef()?.nativeElement.focus();
     }
   }
 
@@ -440,7 +437,7 @@ export class BipTimePicker extends BipFormControlBase implements ControlValueAcc
 
   private showPanel(): void {
     // Modo texto: no hay `#triggerRef`; el panel se ancla al input.
-    const origin = this.triggerRef ?? this.textInputRef;
+    const origin = this.triggerRef() ?? this.textInputRef();
     if (this.overlayRef || !origin) return;
     const overlayRef = this.bipOverlay.create(
       {
@@ -469,11 +466,11 @@ export class BipTimePicker extends BipFormControlBase implements ControlValueAcc
       },
       this.injector
     );
-    overlayRef.attach(new TemplatePortal(this.panelTemplate, this.viewContainerRef));
+    overlayRef.attach(new TemplatePortal(this.panelTemplate(), this.viewContainerRef));
     overlayRef.outsidePointerEvents().subscribe((event) => {
       // El wrapper incluye el botón del reloj: pulsarlo no cuenta como clic fuera (si no, cerraría
       // el panel y el `toggle()` del mismo clic lo reabriría).
-      const wrapper = this.triggerWrapperRef.nativeElement;
+      const wrapper = this.triggerWrapperRef().nativeElement;
       if (event.target instanceof Node && wrapper.contains(event.target)) return;
       this.closePanel();
     });

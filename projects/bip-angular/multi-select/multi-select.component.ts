@@ -5,7 +5,7 @@ import {
   Injector,
   OnDestroy,
   TemplateRef,
-  ViewChild,
+  viewChild,
   ViewContainerRef,
   booleanAttribute,
   computed,
@@ -17,7 +17,6 @@ import {
   output,
   signal,
   untracked,
-  viewChild,
 } from '@angular/core';
 import type { ControlValueAccessor } from '@angular/forms';
 import { type OverlayRef } from '@angular/cdk/overlay';
@@ -141,11 +140,9 @@ export class BipMultiSelect extends BipFormControlBase implements ControlValueAc
 
   private onChange: (value: string[]) => void = () => {};
 
-  @ViewChild('triggerRef', { static: true })
-  private readonly triggerRef!: ElementRef<HTMLDivElement>;
-  @ViewChild('panelTemplate', { static: true })
-  private readonly panelTemplate!: TemplateRef<unknown>;
-  @ViewChild('searchInputRef') private readonly searchInputRef?: ElementRef<HTMLInputElement>;
+  private readonly triggerRef = viewChild.required<ElementRef<HTMLDivElement>>('triggerRef');
+  private readonly panelTemplate = viewChild.required<TemplateRef<unknown>>('panelTemplate');
+  private readonly searchInputRef = viewChild<ElementRef<HTMLInputElement>>('searchInputRef');
   private readonly inlineInputRef = viewChild<ElementRef<HTMLInputElement>>('inlineInputRef');
 
   private readonly viewContainerRef = inject(ViewContainerRef);
@@ -292,9 +289,7 @@ export class BipMultiSelect extends BipFormControlBase implements ControlValueAc
 
   constructor() {
     super();
-    effect(() => {
-      this.explicitError.set(this.error() ? this.errorMessage() || 'error' : null);
-    });
+    this.trackExplicitError(this.error, this.errorMessage);
     effect(() => {
       const open = this.isOpen();
       untracked(() => {
@@ -386,7 +381,7 @@ export class BipMultiSelect extends BipFormControlBase implements ControlValueAc
     this.isOpen.set(false);
     this.query.set('');
     this.activeRaw.set(-1);
-    if (refocusTrigger) this.triggerRef.nativeElement.focus();
+    if (refocusTrigger) this.triggerRef().nativeElement.focus();
   }
 
   protected toggleOption(option: BipMultiSelectOption): void {
@@ -524,7 +519,7 @@ export class BipMultiSelect extends BipFormControlBase implements ControlValueAc
       case 'Tab':
         if (event.shiftKey) {
           event.preventDefault();
-          if (this.search()) this.searchInputRef?.nativeElement.focus();
+          if (this.search()) this.searchInputRef()?.nativeElement.focus();
           else this.closePanel(true);
         } else {
           this.closePanel();
@@ -583,7 +578,7 @@ export class BipMultiSelect extends BipFormControlBase implements ControlValueAc
       {
         positionStrategy: this.bipOverlay
           .position()
-          .flexibleConnectedTo(this.triggerRef)
+          .flexibleConnectedTo(this.triggerRef())
           .withPositions([
             {
               originX: 'start',
@@ -603,22 +598,22 @@ export class BipMultiSelect extends BipFormControlBase implements ControlValueAc
           .withPush(true)
           .withFlexibleDimensions(false),
         scrollStrategy: this.bipOverlay.scrollStrategies.reposition(),
-        minWidth: this.triggerRef.nativeElement.offsetWidth,
+        minWidth: this.triggerRef().nativeElement.offsetWidth,
         hasBackdrop: false,
       },
       this.injector
     );
-    overlayRef.attach(new TemplatePortal(this.panelTemplate, this.viewContainerRef));
+    overlayRef.attach(new TemplatePortal(this.panelTemplate(), this.viewContainerRef));
     this.panelElement = overlayRef.overlayElement;
     overlayRef.outsidePointerEvents().subscribe((event) => {
-      const trigger = this.triggerRef.nativeElement;
+      const trigger = this.triggerRef().nativeElement;
       if (event.target instanceof Node && trigger.contains(event.target)) return;
       this.closePanel();
     });
     this.overlayRef = overlayRef;
     if (this.inlineSearch()) return;
     queueMicrotask(() => {
-      if (this.search()) this.searchInputRef?.nativeElement.focus();
+      if (this.search()) this.searchInputRef()?.nativeElement.focus();
       else this.focusableOptionElements()[0]?.focus();
     });
   }

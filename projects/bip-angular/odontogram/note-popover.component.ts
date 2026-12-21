@@ -4,7 +4,7 @@ import {
   Component,
   ElementRef,
   OnInit,
-  ViewChild,
+  viewChild,
   input,
   output,
   signal,
@@ -42,14 +42,14 @@ export class BipNotePopover implements OnInit, AfterViewInit {
   protected readonly locale = injectBipLocale();
   protected readonly draft = signal('');
 
-  @ViewChild('textareaRef') private readonly textareaRef?: ElementRef<HTMLTextAreaElement>;
+  private readonly textareaRef = viewChild<ElementRef<HTMLTextAreaElement>>('textareaRef');
 
   ngOnInit(): void {
     this.draft.set(this.initialNote());
   }
 
   ngAfterViewInit(): void {
-    this.textareaRef?.nativeElement.focus();
+    this.textareaRef()?.nativeElement.focus();
   }
 
   protected onDraftInput(value: string): void {

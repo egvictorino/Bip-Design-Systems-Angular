@@ -3,7 +3,7 @@ import {
   Component,
   ElementRef,
   OnInit,
-  ViewChild,
+  viewChild,
   computed,
   effect,
   inject,
@@ -81,17 +81,17 @@ export class BipImagePopover implements OnInit {
     return idx !== null ? (this.images()[idx] ?? null) : null;
   });
 
-  @ViewChild('fileInputRef') private readonly fileInputRef?: ElementRef<HTMLInputElement>;
-  @ViewChild('addSelectRef') private readonly addSelectRef?: ElementRef<HTMLSelectElement>;
-  @ViewChild('closeButtonRef') private readonly closeButtonRef?: ElementRef<HTMLButtonElement>;
+  private readonly fileInputRef = viewChild<ElementRef<HTMLInputElement>>('fileInputRef');
+  private readonly addSelectRef = viewChild<ElementRef<HTMLSelectElement>>('addSelectRef');
+  private readonly closeButtonRef = viewChild<ElementRef<HTMLButtonElement>>('closeButtonRef');
 
   constructor() {
     effect(() => {
       const isAdding = this.adding();
       untracked(() => {
         queueMicrotask(() => {
-          if (isAdding) this.addSelectRef?.nativeElement.focus();
-          else this.closeButtonRef?.nativeElement.focus();
+          if (isAdding) this.addSelectRef()?.nativeElement.focus();
+          else this.closeButtonRef()?.nativeElement.focus();
         });
       });
     });
@@ -109,7 +109,7 @@ export class BipImagePopover implements OnInit {
   }
 
   protected openFilePicker(): void {
-    this.fileInputRef?.nativeElement.click();
+    this.fileInputRef()?.nativeElement.click();
   }
 
   protected handleFileChange(event: Event): void {

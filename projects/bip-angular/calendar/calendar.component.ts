@@ -6,7 +6,7 @@ import {
   Injector,
   OnDestroy,
   TemplateRef,
-  ViewChild,
+  viewChild,
   ViewContainerRef,
   booleanAttribute,
   computed,
@@ -277,9 +277,9 @@ export class BipCalendar implements OnDestroy {
     this.closeRangePopover();
   }
 
-  @ViewChild('rangePopoverTemplate', { static: true })
-  private readonly rangePopoverTemplate!: TemplateRef<unknown>;
-  @ViewChild('monthGridRef') private readonly monthGridRef?: ElementRef<HTMLElement>;
+  private readonly rangePopoverTemplate =
+    viewChild.required<TemplateRef<unknown>>('rangePopoverTemplate');
+  private readonly monthGridRef = viewChild<ElementRef<HTMLElement>>('monthGridRef');
 
   private readonly viewContainerRef = inject(ViewContainerRef);
   private readonly bipOverlay = inject(BipOverlay);
@@ -290,7 +290,7 @@ export class BipCalendar implements OnDestroy {
   private rangeReturnFocus: HTMLElement | null = null;
 
   private showRangePopover(): void {
-    const anchor = this.monthGridRef;
+    const anchor = this.monthGridRef();
     if (!anchor) return;
     // Antes del dispose: al destruirse un popover anterior el foco cae a <body> y se perdería la celda.
     const active = this.document.activeElement;
@@ -311,7 +311,7 @@ export class BipCalendar implements OnDestroy {
       },
       this.injector
     );
-    overlayRef.attach(new TemplatePortal(this.rangePopoverTemplate, this.viewContainerRef));
+    overlayRef.attach(new TemplatePortal(this.rangePopoverTemplate(), this.viewContainerRef));
     this.rangeOverlayRef = overlayRef;
     // Diálogo modal: el foco pasa a él al abrir (como date-picker y time-picker); sin esto el foco
     // se quedaba en la celda y ni Escape ni Tab llegaban al popover.

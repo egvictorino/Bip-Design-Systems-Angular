@@ -4,7 +4,7 @@ import {
   Injector,
   OnDestroy,
   TemplateRef,
-  ViewChild,
+  viewChild,
   ViewContainerRef,
   effect,
   inject,
@@ -79,8 +79,7 @@ export class BipPopoverContent implements OnDestroy {
     return ctx;
   })();
 
-  @ViewChild('portalTemplate', { static: true })
-  private readonly portalTemplate!: TemplateRef<unknown>;
+  private readonly portalTemplate = viewChild.required<TemplateRef<unknown>>('portalTemplate');
 
   private readonly viewContainerRef = inject(ViewContainerRef);
   private readonly bipOverlay = inject(BipOverlay);
@@ -122,7 +121,7 @@ export class BipPopoverContent implements OnDestroy {
       },
       this.injector
     );
-    overlayRef.attach(new TemplatePortal(this.portalTemplate, this.viewContainerRef));
+    overlayRef.attach(new TemplatePortal(this.portalTemplate(), this.viewContainerRef));
     overlayRef.keydownEvents().subscribe((event) => {
       if (event.key === 'Escape') {
         event.preventDefault();

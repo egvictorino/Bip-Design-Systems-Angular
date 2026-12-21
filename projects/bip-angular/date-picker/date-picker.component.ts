@@ -5,7 +5,7 @@ import {
   Injector,
   OnDestroy,
   TemplateRef,
-  ViewChild,
+  viewChild,
   ViewContainerRef,
   booleanAttribute,
   computed,
@@ -78,12 +78,10 @@ export class BipDatePicker extends BipFormControlBase implements ControlValueAcc
 
   private onChange: (value: Date | null) => void = () => {};
 
-  @ViewChild('triggerWrapperRef', { static: true })
-  private readonly triggerWrapperRef!: ElementRef<HTMLElement>;
-  @ViewChild('triggerRef', { static: true })
-  private readonly triggerRef!: ElementRef<HTMLButtonElement>;
-  @ViewChild('panelTemplate', { static: true })
-  private readonly panelTemplate!: TemplateRef<unknown>;
+  private readonly triggerWrapperRef =
+    viewChild.required<ElementRef<HTMLElement>>('triggerWrapperRef');
+  private readonly triggerRef = viewChild.required<ElementRef<HTMLButtonElement>>('triggerRef');
+  private readonly panelTemplate = viewChild.required<TemplateRef<unknown>>('panelTemplate');
 
   private readonly viewContainerRef = inject(ViewContainerRef);
   private readonly bipOverlay = inject(BipOverlay);
@@ -142,9 +140,7 @@ export class BipDatePicker extends BipFormControlBase implements ControlValueAcc
 
   constructor() {
     super();
-    effect(() => {
-      this.explicitError.set(this.error() ? this.errorMessage() || 'error' : null);
-    });
+    this.trackExplicitError(this.error, this.errorMessage);
     effect(() => {
       const open = this.isOpen();
       untracked(() => {
@@ -183,7 +179,7 @@ export class BipDatePicker extends BipFormControlBase implements ControlValueAcc
 
   protected closePanel(refocusTrigger = false): void {
     this.isOpen.set(false);
-    if (refocusTrigger) this.triggerRef.nativeElement.focus();
+    if (refocusTrigger) this.triggerRef().nativeElement.focus();
   }
 
   protected onDaySelected(date: Date): void {
@@ -199,7 +195,7 @@ export class BipDatePicker extends BipFormControlBase implements ControlValueAcc
 
   protected onClear(): void {
     this.emitChange(null);
-    this.triggerRef.nativeElement.focus();
+    this.triggerRef().nativeElement.focus();
   }
 
   protected onEscape(event: Event): void {
@@ -213,7 +209,7 @@ export class BipDatePicker extends BipFormControlBase implements ControlValueAcc
    */
   protected onFocusOut(event: FocusEvent): void {
     const next = event.relatedTarget;
-    if (next instanceof Node && this.triggerWrapperRef.nativeElement.contains(next)) return;
+    if (next instanceof Node && this.triggerWrapperRef().nativeElement.contains(next)) return;
     this.markTouched();
   }
 
@@ -234,7 +230,7 @@ export class BipDatePicker extends BipFormControlBase implements ControlValueAcc
       {
         positionStrategy: this.bipOverlay
           .position()
-          .flexibleConnectedTo(this.triggerRef)
+          .flexibleConnectedTo(this.triggerRef())
           .withPositions([
             {
               originX: 'start',
@@ -257,10 +253,10 @@ export class BipDatePicker extends BipFormControlBase implements ControlValueAcc
       },
       this.injector
     );
-    overlayRef.attach(new TemplatePortal(this.panelTemplate, this.viewContainerRef));
+    overlayRef.attach(new TemplatePortal(this.panelTemplate(), this.viewContainerRef));
     overlayRef.outsidePointerEvents().subscribe((event) => {
       // El wrapper incluye el botón de limpiar: pulsarlo no cuenta como clic fuera.
-      const wrapper = this.triggerWrapperRef.nativeElement;
+      const wrapper = this.triggerWrapperRef().nativeElement;
       if (event.target instanceof Node && wrapper.contains(event.target)) return;
       this.closePanel();
     });

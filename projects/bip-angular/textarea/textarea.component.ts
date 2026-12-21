@@ -127,9 +127,7 @@ export class BipTextarea extends BipFormControlBase implements ControlValueAcces
 
   constructor() {
     super();
-    effect(() => {
-      this.explicitError.set(this.error() ? this.errorMessage() || 'error' : null);
-    });
+    this.trackExplicitError(this.error, this.errorMessage);
     effect(() => {
       this.value();
       this.adjustHeight();

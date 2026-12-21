@@ -4,7 +4,6 @@ import {
   DestroyRef,
   booleanAttribute,
   computed,
-  effect,
   inject,
   model,
   numberAttribute,
@@ -140,9 +139,7 @@ export class BipSearchInput extends BipFormControlBase implements ControlValueAc
 
   constructor() {
     super();
-    effect(() => {
-      this.explicitError.set(this.error() ? this.errorMessage() || 'error' : null);
-    });
+    this.trackExplicitError(this.error, this.errorMessage);
     this.destroyRef.onDestroy(() => {
       if (this.debounceTimer) clearTimeout(this.debounceTimer);
     });

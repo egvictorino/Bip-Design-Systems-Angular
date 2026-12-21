@@ -4,7 +4,7 @@ import {
   Injector,
   OnDestroy,
   TemplateRef,
-  ViewChild,
+  viewChild,
   ViewContainerRef,
   computed,
   contentChildren,
@@ -90,8 +90,7 @@ export class BipDropdownMenu implements OnDestroy {
     this.allItems().filter((item) => item.menuScope === this)
   );
 
-  @ViewChild('portalTemplate', { static: true })
-  private readonly portalTemplate!: TemplateRef<unknown>;
+  private readonly portalTemplate = viewChild.required<TemplateRef<unknown>>('portalTemplate');
 
   private readonly viewContainerRef = inject(ViewContainerRef);
   private readonly bipOverlay = inject(BipOverlay);
@@ -148,7 +147,7 @@ export class BipDropdownMenu implements OnDestroy {
       },
       this.injector
     );
-    overlayRef.attach(new TemplatePortal(this.portalTemplate, this.viewContainerRef));
+    overlayRef.attach(new TemplatePortal(this.portalTemplate(), this.viewContainerRef));
     overlayRef.outsidePointerEvents().subscribe((event) => {
       const trigger = this.context.triggerElementRef?.nativeElement;
       if (trigger && event.target instanceof Node && trigger.contains(event.target)) {
