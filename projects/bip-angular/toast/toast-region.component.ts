@@ -2,8 +2,8 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
-  effect,
   inject,
+  linkedSignal,
   signal,
 } from '@angular/core';
 import { injectBipLocale } from '@bip-design-systems/angular/core';
@@ -27,6 +27,19 @@ const POSITION_CLASS: Record<BipToastPosition, string> = {
   'bottom-right': 'bip-toast-region--bottom-right',
 };
 
+/** Devuelve `heights` sin los ids que ya no están en `items` (la misma referencia si no hay nada que podar). */
+function pruneHeights(
+  heights: Record<number, number>,
+  items: readonly { id: number }[]
+): Record<number, number> {
+  const ids = new Set(items.map((item) => item.id));
+  const stale = Object.keys(heights).filter((id) => !ids.has(Number(id)));
+  if (stale.length === 0) return heights;
+  const next = { ...heights };
+  for (const id of stale) delete next[Number(id)];
+  return next;
+}
+
 /**
  * Pila visual de toasts: colapsada muestra solo el frente con un "peek" de los de atrás; en
  * hover se expande mostrando todos apilados verticalmente. Puerto directo de `ToastStack`
@@ -46,7 +59,11 @@ export class BipToastRegion {
 
   protected readonly items = this.toastService.items;
   protected readonly isExpanded = signal(false);
-  private readonly heights = signal<Record<number, number>>({});
+  /** Alturas medidas por id; se poda cuando un toast sale de `items()` (el mapa no crece sin límite). */
+  private readonly heights = linkedSignal<readonly { id: number }[], Record<number, number>>({
+    source: () => this.items(),
+    computation: (items, previous) => pruneHeights(previous?.value ?? {}, items),
+  });
 
   protected readonly positionClass = computed(() => POSITION_CLASS[this.toastService.position()]);
   protected readonly isBottom = computed(() => this.toastService.position().startsWith('bottom'));
@@ -81,20 +98,6 @@ export class BipToastRegion {
     return cum;
   });
 
-  constructor() {
-    // Limpia alturas de toasts ya removidos — evita que el mapa crezca indefinidamente.
-    effect(() => {
-      const ids = new Set(this.items().map((item) => item.id));
-      const current = this.heights();
-      const stale = Object.keys(current).filter((id) => !ids.has(Number(id)));
-      if (stale.length > 0) {
-        const next = { ...current };
-        for (const id of stale) delete next[Number(id)];
-        this.heights.set(next);
-      }
-    });
-  }
-
   protected onMouseEnter(): void {
     this.isExpanded.set(true);
   }
@@ -104,6 +107,7 @@ export class BipToastRegion {
   }
 
   protected onHeightChange(id: number, height: number): void {
+    if (!this.items().some((item) => item.id === id)) return;
     this.heights.update((prev) => (prev[id] === height ? prev : { ...prev, [id]: height }));
   }
 

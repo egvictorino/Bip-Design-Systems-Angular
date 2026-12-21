@@ -13,6 +13,7 @@ import {
   effect,
   inject,
   input,
+  linkedSignal,
   model,
   signal,
   untracked,
@@ -92,7 +93,8 @@ export class BipTimePicker extends BipFormControlBase implements ControlValueAcc
   protected readonly focusedHourIdx = signal<number | null>(null);
   protected readonly focusedMinuteIdx = signal<number | null>(null);
   protected readonly announcement = signal('');
-  protected readonly textValue = signal('');
+  /** Texto del input (`inputMode="text"`): se resincroniza con `value()` y el usuario lo escribe. */
+  protected readonly textValue = linkedSignal(() => this.value());
   protected readonly textValid = signal(true);
 
   private readonly timePickerIdGenerator = inject(BipIdGenerator);
@@ -168,10 +170,6 @@ export class BipTimePicker extends BipFormControlBase implements ControlValueAcc
         if (open) this.showPanel();
         else this.hidePanel();
       });
-    });
-    effect(() => {
-      const v = this.value();
-      untracked(() => this.textValue.set(v));
     });
     effect(() => {
       this.focusedHourIdx();
