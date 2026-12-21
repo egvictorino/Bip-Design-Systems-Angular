@@ -203,6 +203,22 @@ describe('BipSidebar', () => {
       expect(screen.queryByRole('link', { name: 'General' })).not.toBeInTheDocument();
     });
 
+    it('colapsar el sidebar cierra la sublista y al expandir sigue cerrada', async () => {
+      const { rerender } = await render(HostComponent, {
+        componentProperties: { submenuDefaultOpen: true },
+      });
+      expect(screen.getByRole('link', { name: 'General' })).toBeInTheDocument();
+
+      await rerender({ componentProperties: { collapsed: true }, partialUpdate: true });
+      await rerender({ componentProperties: { collapsed: false }, partialUpdate: true });
+
+      expect(screen.queryByRole('link', { name: 'General' })).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Configuración' })).toHaveAttribute(
+        'aria-expanded',
+        'false'
+      );
+    });
+
     it('Escape cierra la sublista y devuelve el foco a su trigger', async () => {
       await render(HostComponent, { componentProperties: { submenuDefaultOpen: true } });
       const general = screen.getByRole('link', { name: 'General' });

@@ -8,6 +8,12 @@ pendientes; `1.0.0` cuando los Bloques 0-12 de `CLAUDE.md` estén completos).
 
 ## [Unreleased]
 
+### Changed
+
+- `SidebarSubMenu`, `TimePicker`, `NumberInput`, `DataTable` y `ToastRegion`: el estado local
+  que se sincronizaba con `effect()` ahora usa `linkedSignal()` (se calcula al leerse, sin
+  esperar al scheduling de effects). Sin cambios de API ni de comportamiento.
+
 ## [1.0.0] - 2026-12-21
 
 > **Primera versión estable.** Sin cambios de API respecto a `1.0.0-rc.1` ni a `0.2.0`: a partir
