@@ -6,7 +6,7 @@ import {
   Injector,
   PLATFORM_ID,
   TemplateRef,
-  ViewChild,
+  viewChild,
   ViewContainerRef,
   booleanAttribute,
   contentChild,
@@ -74,8 +74,7 @@ export class BipDrawerPanel {
   protected readonly sizeClass = SIZE_CLASS;
   protected readonly placementClass = PLACEMENT_CLASS;
 
-  @ViewChild('portalTemplate', { static: true })
-  private readonly portalTemplate!: TemplateRef<unknown>;
+  private readonly portalTemplate = viewChild.required<TemplateRef<unknown>>('portalTemplate');
 
   private readonly viewContainerRef = inject(ViewContainerRef);
   private readonly bipOverlay = inject(BipOverlay);
@@ -115,7 +114,7 @@ export class BipDrawerPanel {
       { scrollStrategy: this.scrollStrategies.block(), hasBackdrop: false },
       this.injector
     );
-    overlayRef.attach(new TemplatePortal(this.portalTemplate, this.viewContainerRef));
+    overlayRef.attach(new TemplatePortal(this.portalTemplate(), this.viewContainerRef));
     overlayRef.keydownEvents().subscribe((event) => {
       if (event.key === 'Escape') {
         event.preventDefault();

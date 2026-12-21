@@ -5,7 +5,7 @@ import {
   Injector,
   OnDestroy,
   TemplateRef,
-  ViewChild,
+  viewChild,
   ViewContainerRef,
   booleanAttribute,
   computed,
@@ -90,12 +90,10 @@ export class BipDateRangePicker
 
   private onChange: (value: BipDateRange) => void = () => {};
 
-  @ViewChild('triggerWrapperRef', { static: true })
-  private readonly triggerWrapperRef!: ElementRef<HTMLElement>;
-  @ViewChild('triggerRef', { static: true })
-  private readonly triggerRef!: ElementRef<HTMLButtonElement>;
-  @ViewChild('panelTemplate', { static: true })
-  private readonly panelTemplate!: TemplateRef<unknown>;
+  private readonly triggerWrapperRef =
+    viewChild.required<ElementRef<HTMLElement>>('triggerWrapperRef');
+  private readonly triggerRef = viewChild.required<ElementRef<HTMLButtonElement>>('triggerRef');
+  private readonly panelTemplate = viewChild.required<TemplateRef<unknown>>('panelTemplate');
 
   private readonly viewContainerRef = inject(ViewContainerRef);
   private readonly bipOverlay = inject(BipOverlay);
@@ -168,9 +166,7 @@ export class BipDateRangePicker
 
   constructor() {
     super();
-    effect(() => {
-      this.explicitError.set(this.error() ? this.errorMessage() || 'error' : null);
-    });
+    this.trackExplicitError(this.error, this.errorMessage);
     effect(() => {
       const open = this.isOpen();
       untracked(() => {
@@ -210,7 +206,7 @@ export class BipDateRangePicker
   protected closePanel(refocusTrigger = false): void {
     this.isOpen.set(false);
     this.hoverDate.set(null);
-    if (refocusTrigger) this.triggerRef.nativeElement.focus();
+    if (refocusTrigger) this.triggerRef().nativeElement.focus();
   }
 
   protected onDaySelected(date: Date): void {
@@ -236,7 +232,7 @@ export class BipDateRangePicker
 
   protected onClearRange(): void {
     this.commitRange({ ...EMPTY_RANGE });
-    this.triggerRef.nativeElement.focus();
+    this.triggerRef().nativeElement.focus();
   }
 
   protected onClearFromGrid(): void {
@@ -254,7 +250,7 @@ export class BipDateRangePicker
    */
   protected onFocusOut(event: FocusEvent): void {
     const next = event.relatedTarget;
-    if (next instanceof Node && this.triggerWrapperRef.nativeElement.contains(next)) return;
+    if (next instanceof Node && this.triggerWrapperRef().nativeElement.contains(next)) return;
     this.markTouched();
   }
 
@@ -264,7 +260,7 @@ export class BipDateRangePicker
       {
         positionStrategy: this.bipOverlay
           .position()
-          .flexibleConnectedTo(this.triggerRef)
+          .flexibleConnectedTo(this.triggerRef())
           .withPositions([
             {
               originX: 'start',
@@ -287,10 +283,10 @@ export class BipDateRangePicker
       },
       this.injector
     );
-    overlayRef.attach(new TemplatePortal(this.panelTemplate, this.viewContainerRef));
+    overlayRef.attach(new TemplatePortal(this.panelTemplate(), this.viewContainerRef));
     overlayRef.outsidePointerEvents().subscribe((event) => {
       // El wrapper incluye el botón de limpiar: pulsarlo no cuenta como clic fuera.
-      const wrapper = this.triggerWrapperRef.nativeElement;
+      const wrapper = this.triggerWrapperRef().nativeElement;
       if (event.target instanceof Node && wrapper.contains(event.target)) return;
       this.closePanel();
     });

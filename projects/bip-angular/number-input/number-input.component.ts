@@ -170,9 +170,7 @@ export class BipNumberInput extends BipFormControlBase implements ControlValueAc
 
   constructor() {
     super();
-    effect(() => {
-      this.explicitError.set(this.error() ? this.errorMessage() || 'error' : null);
-    });
+    this.trackExplicitError(this.error, this.errorMessage);
     // Sincroniza rawValue desde value() cuando cambia desde fuera (binding inicial de
     // [(value)], writeValue, o un set() externo) — pero nunca mientras el campo tiene foco
     // (no le arrebata al usuario lo que está escribiendo) ni cuando rawValue ya representa el

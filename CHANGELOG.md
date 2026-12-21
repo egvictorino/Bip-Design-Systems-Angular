@@ -8,6 +8,26 @@ pendientes; `1.0.0` cuando los Bloques 0-12 de `CLAUDE.md` estén completos).
 
 ## [Unreleased]
 
+### Security
+
+- Dependencias de desarrollo: se resuelven los 46 avisos de `pnpm audit` (2 críticos, 32 altos,
+  11 moderados, 1 bajo: `cross-spawn`, `websocket-driver`, `http-proxy-middleware`, `tar`,
+  `css-what`, `glob`, `minimatch`, `semver`, `terser`) con `pnpm.overrides`. Solo afecta al
+  tooling de build y test; el paquete publicado no cambia.
+
+## [1.0.0-rc.1] - 2026-12-21
+
+> **Release candidate de 1.0.0.** Se publica con el dist-tag `rc`
+> (`pnpm add @bip-design-systems/angular@rc`); `latest` sigue en `0.2.0` hasta la `1.0.0`. No
+> hay cambios de API respecto a `0.2.0`: los Bloques 0-12 están completos y esta versión congela
+> la superficie pública para validarla en una app real antes de la estable.
+
+### Changed
+
+- Limpieza interna previa a `1.0.0`, sin cambios de API pública: los `@ViewChild` pasan a
+  `viewChild()`/`viewChild.required()` y el cómputo de `explicitError` de los controles de
+  formulario se centraliza en `BipFormControlBase.trackExplicitError()`.
+
 ## [0.2.0] - 2026-11-25
 
 > **Migración desde 0.1.0.** Revisa tus estilos propios antes de actualizar:

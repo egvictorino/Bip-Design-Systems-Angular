@@ -3,7 +3,6 @@ import {
   Component,
   booleanAttribute,
   computed,
-  effect,
   model,
   numberAttribute,
 } from '@angular/core';
@@ -48,9 +47,7 @@ export class BipSlider extends BipFormControlBase implements ControlValueAccesso
 
   constructor() {
     super();
-    effect(() => {
-      this.explicitError.set(this.error() ? this.errorMessage() || 'error' : null);
-    });
+    this.trackExplicitError(this.error, this.errorMessage);
   }
 
   writeValue(value: number): void {

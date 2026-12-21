@@ -3,7 +3,6 @@ import {
   Component,
   booleanAttribute,
   computed,
-  effect,
   model,
 } from '@angular/core';
 import type { ControlValueAccessor } from '@angular/forms';
@@ -91,9 +90,7 @@ export class BipToggle extends BipFormControlBase implements ControlValueAccesso
 
   constructor() {
     super();
-    effect(() => {
-      this.explicitError.set(this.error() ? this.errorMessage() || 'error' : null);
-    });
+    this.trackExplicitError(this.error, this.errorMessage);
   }
 
   writeValue(value: boolean): void {

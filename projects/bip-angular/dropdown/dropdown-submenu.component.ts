@@ -4,7 +4,7 @@ import {
   ElementRef,
   Injector,
   OnDestroy,
-  ViewChild,
+  viewChild,
   booleanAttribute,
   computed,
   contentChildren,
@@ -58,8 +58,7 @@ export class BipDropdownSubmenu extends BipDropdownFocusableItem implements OnDe
   protected readonly isOpen = signal(false);
   protected readonly submenuId = inject(BipIdGenerator).next('bip-dropdown-submenu');
 
-  @ViewChild('triggerBtn', { static: true })
-  private readonly triggerBtnRef!: ElementRef<HTMLButtonElement>;
+  private readonly triggerBtnRef = viewChild.required<ElementRef<HTMLButtonElement>>('triggerBtn');
 
   private readonly allItems = contentChildren(BipDropdownFocusableItem, { descendants: true });
   private readonly directItems = computed(() =>
@@ -102,7 +101,7 @@ export class BipDropdownSubmenu extends BipDropdownFocusableItem implements OnDe
   }
 
   override focus(): void {
-    this.triggerBtnRef.nativeElement.focus();
+    this.triggerBtnRef().nativeElement.focus();
   }
 
   override get isDisabled(): boolean {
