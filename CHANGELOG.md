@@ -8,6 +8,13 @@ pendientes; `1.0.0` cuando los Bloques 0-12 de `CLAUDE.md` estén completos).
 
 ## [Unreleased]
 
+### Security
+
+- Dependencias de desarrollo: se resuelven los 46 avisos de `pnpm audit` (2 críticos, 32 altos,
+  11 moderados, 1 bajo: `cross-spawn`, `websocket-driver`, `http-proxy-middleware`, `tar`,
+  `css-what`, `glob`, `minimatch`, `semver`, `terser`) con `pnpm.overrides`. Solo afecta al
+  tooling de build y test; el paquete publicado no cambia.
+
 ## [1.0.0-rc.1] - 2026-12-21
 
 > **Release candidate de 1.0.0.** Se publica con el dist-tag `rc`
