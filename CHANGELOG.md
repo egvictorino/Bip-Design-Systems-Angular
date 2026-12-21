@@ -3,10 +3,16 @@
 Todos los cambios notables de `@bip-design-systems/angular` se documentan en este archivo.
 
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y el proyecto
-usa [Semantic Versioning](https://semver.org/lang/es/) (`0.x` mientras haya bloques del plan
+usa [Semantic Versioning](https://semver.org/lang/es/) (`0.x` mientras hubo bloques del plan
 pendientes; `1.0.0` cuando los Bloques 0-12 de `CLAUDE.md` estén completos).
 
 ## [Unreleased]
+
+## [1.0.0] - 2026-12-21
+
+> **Primera versión estable.** Sin cambios de API respecto a `1.0.0-rc.1` ni a `0.2.0`: a partir
+> de aquí la API pública sigue SemVer (los cambios incompatibles solo entran en un major). Para
+> migrar desde `0.1.0`, revisa la nota de migración de `0.2.0`.
 
 ### Security
 
