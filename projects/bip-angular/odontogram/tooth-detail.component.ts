@@ -5,7 +5,7 @@ import {
   ElementRef,
   Injector,
   TemplateRef,
-  ViewChild,
+  viewChild,
   ViewContainerRef,
   computed,
   effect,
@@ -85,13 +85,13 @@ export class BipToothDetail {
     )
   );
 
-  @ViewChild('noteTriggerBtn') private readonly noteTriggerBtn?: ElementRef<HTMLButtonElement>;
-  @ViewChild('imageTriggerBtn') private readonly imageTriggerBtn?: ElementRef<HTMLButtonElement>;
+  private readonly noteTriggerBtn = viewChild<ElementRef<HTMLButtonElement>>('noteTriggerBtn');
+  private readonly imageTriggerBtn = viewChild<ElementRef<HTMLButtonElement>>('imageTriggerBtn');
 
-  @ViewChild('noteOverlayTemplate', { static: true })
-  private readonly noteOverlayTemplate!: TemplateRef<unknown>;
-  @ViewChild('imageOverlayTemplate', { static: true })
-  private readonly imageOverlayTemplate!: TemplateRef<unknown>;
+  private readonly noteOverlayTemplate =
+    viewChild.required<TemplateRef<unknown>>('noteOverlayTemplate');
+  private readonly imageOverlayTemplate =
+    viewChild.required<TemplateRef<unknown>>('imageOverlayTemplate');
 
   private readonly viewContainerRef = inject(ViewContainerRef);
   private readonly bipOverlay = inject(BipOverlay);
@@ -199,7 +199,7 @@ export class BipToothDetail {
   private showNoteOverlay(): void {
     if (this.noteOverlayRef) return;
     const overlayRef = this.bipOverlay.create({}, this.injector);
-    overlayRef.attach(new TemplatePortal(this.noteOverlayTemplate, this.viewContainerRef));
+    overlayRef.attach(new TemplatePortal(this.noteOverlayTemplate(), this.viewContainerRef));
     overlayRef.keydownEvents().subscribe((event) => {
       if (event.key === 'Escape') {
         event.preventDefault();
@@ -212,13 +212,13 @@ export class BipToothDetail {
   private hideNoteOverlay(): void {
     this.noteOverlayRef?.dispose();
     this.noteOverlayRef = null;
-    this.noteTriggerBtn?.nativeElement.focus();
+    this.noteTriggerBtn()?.nativeElement.focus();
   }
 
   private showImageOverlay(): void {
     if (this.imageOverlayRef) return;
     const overlayRef = this.bipOverlay.create({}, this.injector);
-    overlayRef.attach(new TemplatePortal(this.imageOverlayTemplate, this.viewContainerRef));
+    overlayRef.attach(new TemplatePortal(this.imageOverlayTemplate(), this.viewContainerRef));
     overlayRef.keydownEvents().subscribe((event) => {
       if (event.key === 'Escape') {
         event.preventDefault();
@@ -231,6 +231,6 @@ export class BipToothDetail {
   private hideImageOverlay(): void {
     this.imageOverlayRef?.dispose();
     this.imageOverlayRef = null;
-    this.imageTriggerBtn?.nativeElement.focus();
+    this.imageTriggerBtn()?.nativeElement.focus();
   }
 }

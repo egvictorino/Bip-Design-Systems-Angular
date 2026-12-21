@@ -1,4 +1,4 @@
-import { DestroyRef, Directive, OnInit, computed, inject, signal } from '@angular/core';
+import { DestroyRef, Directive, OnInit, computed, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import type { ControlValueAccessor } from '@angular/forms';
 import { NgControl } from '@angular/forms';
@@ -101,6 +101,16 @@ export abstract class BipFormControlBase
 
   setDisabledState(isDisabled: boolean): void {
     this._disabled.set(isDisabled);
+  }
+
+  /**
+   * Sincroniza `explicitError` con los inputs `error`/`errorMessage` del control concreto.
+   * Llamar una vez desde el constructor del subtipo (necesita contexto de inyección).
+   */
+  protected trackExplicitError(error: () => unknown, errorMessage: () => string): void {
+    effect(() => {
+      this.explicitError.set(error() ? errorMessage() || 'error' : null);
+    });
   }
 
   /** Llamar desde el handler de `blur` del control concreto. */

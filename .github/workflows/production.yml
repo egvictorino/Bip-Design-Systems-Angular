@@ -150,7 +150,14 @@ jobs:
       - name: Publish @bip-design-systems/angular
         if: steps.version-check.outputs.already_published == 'false'
         working-directory: dist/bip-angular
-        run: npm publish --provenance --access public
+        # Una versión con sufijo (1.0.0-rc.1) se publica con dist-tag `rc`, nunca `latest`.
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          if [[ "$VERSION" == *-* ]]; then
+            npm publish --provenance --access public --tag rc
+          else
+            npm publish --provenance --access public
+          fi
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
@@ -235,4 +242,4 @@ jobs:
           name: Release v${{ steps.version.outputs.version }}
           body: ${{ steps.changelog.outputs.body }}
           draft: false
-          prerelease: false
+          prerelease: ${{ contains(steps.version.outputs.version, '-') }}

@@ -5,7 +5,7 @@ import {
   Injector,
   OnDestroy,
   TemplateRef,
-  ViewChild,
+  viewChild,
   ViewContainerRef,
   booleanAttribute,
   computed,
@@ -16,7 +16,6 @@ import {
   output,
   signal,
   untracked,
-  viewChild,
 } from '@angular/core';
 import type { ControlValueAccessor } from '@angular/forms';
 import { type OverlayRef } from '@angular/cdk/overlay';
@@ -148,10 +147,8 @@ export class BipSelect extends BipFormControlBase implements ControlValueAccesso
   private readonly activeRaw = signal(-1);
   private lastQuery = '';
 
-  @ViewChild('containerRef', { static: true })
-  private readonly containerRef!: ElementRef<HTMLDivElement>;
-  @ViewChild('panelTemplate', { static: true })
-  private readonly panelTemplate!: TemplateRef<unknown>;
+  private readonly containerRef = viewChild.required<ElementRef<HTMLDivElement>>('containerRef');
+  private readonly panelTemplate = viewChild.required<TemplateRef<unknown>>('panelTemplate');
   private readonly searchInputRef = viewChild<ElementRef<HTMLInputElement>>('searchInputRef');
 
   private readonly viewContainerRef = inject(ViewContainerRef);
@@ -278,9 +275,7 @@ export class BipSelect extends BipFormControlBase implements ControlValueAccesso
 
   constructor() {
     super();
-    effect(() => {
-      this.explicitError.set(this.error() ? this.errorMessage() || 'error' : null);
-    });
+    this.trackExplicitError(this.error, this.errorMessage);
     effect(() => {
       const open = this.isOpen();
       untracked(() => {
@@ -444,7 +439,7 @@ export class BipSelect extends BipFormControlBase implements ControlValueAccesso
       {
         positionStrategy: this.bipOverlay
           .position()
-          .flexibleConnectedTo(this.containerRef)
+          .flexibleConnectedTo(this.containerRef())
           .withPositions([
             {
               originX: 'start',
@@ -464,12 +459,12 @@ export class BipSelect extends BipFormControlBase implements ControlValueAccesso
           .withPush(true)
           .withFlexibleDimensions(false),
         scrollStrategy: this.bipOverlay.scrollStrategies.reposition(),
-        minWidth: this.containerRef.nativeElement.offsetWidth,
+        minWidth: this.containerRef().nativeElement.offsetWidth,
         hasBackdrop: false,
       },
       this.injector
     );
-    overlayRef.attach(new TemplatePortal(this.panelTemplate, this.viewContainerRef));
+    overlayRef.attach(new TemplatePortal(this.panelTemplate(), this.viewContainerRef));
     this.panelElement = overlayRef.overlayElement;
     this.overlayRef = overlayRef;
   }
