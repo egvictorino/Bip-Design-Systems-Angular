@@ -120,7 +120,7 @@ Un componente está terminado solo si tiene **todo** esto:
 - Changesets calcula el número; el CHANGELOG se escribe a mano. Al liberar: renombrar
   `## [Unreleased]` → `## [x.y.z] - YYYY-MM-DD`, agregar `## [Unreleased]` nuevo y **después**
   `pnpm exec changeset version`.
-- `0.x` hasta decisión de `1.0.0`. Detalle del flujo: [CONTRIBUTING.md](CONTRIBUTING.md).
+- Desde `1.0.0` rige SemVer estricto: cambios incompatibles solo en un major. Detalle del flujo: [CONTRIBUTING.md](CONTRIBUTING.md).
 - **NO usar Dependabot** (ni Renovate u otro bot de PRs `chore(deps)`): no existe
   `.github/dependabot.yml`, decisión del dueño. Dependencias a mano en `feature/deps-*`.
 
@@ -139,7 +139,7 @@ Un componente está terminado solo si tiene **todo** esto:
 
 ## Estado
 
-Bloques 0–12 completos; `0.2.0` publicada en npm (provenance), Storybook en Pages. Versiones y
+Bloques 0–12 completos; `1.0.0` publicada en npm (provenance; antes pasó por `1.0.0-rc.1` con dist-tag `rc`), Storybook en Pages. Versiones y
 cambios: [CHANGELOG.md](CHANGELOG.md). Detalle, checklist de paridad con React y hallazgos de
 calidad: [docs/plan-maestro.md](docs/plan-maestro.md) y `docs/reviews/bloque-11.md`.
 
