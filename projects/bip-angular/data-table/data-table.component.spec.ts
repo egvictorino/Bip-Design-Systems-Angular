@@ -446,3 +446,52 @@ describe('BipDataTable — templates de columna', () => {
     expect(container.querySelector('th strong')).toBeInTheDocument();
   });
 });
+
+describe('BipDataTable — reseteo de estado local', () => {
+  const rows25 = (): Row[] => makeRows(25);
+
+  it('vuelve a la página 1 cuando cambia data', async () => {
+    const { rerender } = await render(HostComponent, {
+      componentProperties: { pageSize: 10, data: rows25() },
+    });
+    await userEvent.click(screen.getByRole('button', { name: /2/ }));
+    expect(screen.getByText('Persona 11')).toBeInTheDocument();
+
+    await rerender({ componentProperties: { data: rows25() }, partialUpdate: true });
+    expect(screen.getByText('Persona 1')).toBeInTheDocument();
+    expect(screen.queryByText('Persona 11')).toBeNull();
+  });
+
+  it('vuelve a la página 1 cuando cambia la búsqueda', async () => {
+    const user = userEvent.setup();
+    await render(HostComponent, {
+      componentProperties: {
+        pageSize: 10,
+        data: rows25(),
+        searchable: true,
+        searchKeys: ['name'],
+      },
+    });
+    await user.click(screen.getByRole('button', { name: /2/ }));
+    expect(screen.getByText('Persona 11')).toBeInTheDocument();
+
+    await user.type(screen.getByRole('search').querySelector('input')!, 'Persona');
+    expect(screen.getByText('Persona 1')).toBeInTheDocument();
+    expect(screen.queryByText('Persona 11')).toBeNull();
+  });
+
+  it('limpia la selección y emite selectionChange([]) una sola vez cuando cambia data', async () => {
+    const { fixture, rerender } = await render(HostComponent, {
+      componentProperties: { selectable: true },
+    });
+    await userEvent.click(screen.getAllByRole('checkbox')[1]);
+    expect(screen.getByText('1 seleccionado')).toBeInTheDocument();
+
+    fixture.componentInstance.onSelectionChange.mockClear();
+    await rerender({ componentProperties: { data: makeRows(3) }, partialUpdate: true });
+
+    expect(screen.queryByText(/seleccionado/)).toBeNull();
+    expect(fixture.componentInstance.onSelectionChange).toHaveBeenCalledTimes(1);
+    expect(fixture.componentInstance.onSelectionChange).toHaveBeenLastCalledWith([]);
+  });
+});

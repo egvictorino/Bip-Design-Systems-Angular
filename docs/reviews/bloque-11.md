@@ -78,17 +78,21 @@ Renombrados sin dejar alias (librería en `0.0.0`, sin publicar):
 
 ## Hallazgos aceptados (sin corregir, con motivo)
 
-| Hallazgo                                                                                                                                                                                  | Motivo                                                                                                                                                                                                                                         |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `EventEmitter` en `core/src/theme/theme-base.ts` en vez de `output()`                                                                                                                     | Implementa el contrato de CDK `Directionality.change`, que el CDK tipa como `EventEmitter`/`Observable` — no es un patrón pre-signal propio, es la superficie que exige extender esa clase.                                                    |
-| Algunos `effect()` que solo copian un input a un signal (candidatos a `linkedSignal()`): `sidebar-submenu:50`, `time-picker:159`, `number-input:167`, `data-table:207`, `toast-region:80` | Mismo criterio — correctos, candidatos a una limpieza de estilo futura, no bugs.                                                                                                                                                               |
-| `data-table.component.ts:215`: el effect de `selectionChange` emite una vez en init con selección vacía                                                                                   | Comportamiento ya cubierto por los tests existentes de `DataTable` (emite `[]` al montar, que es el estado real); no se tocó para no cambiar el contrato observado por los specs portados del Bloque 9 sin una decisión explícita de producto. |
-| URLs de imagen de consumidor (`avatar`, `card-media`, `odontogram` imágenes) cargan cualquier URL que se les pase                                                                         | Es responsabilidad del consumidor de la librería, igual que `<img src>` en HTML plano — no hay sink de la librería que lo agrave (property binding, sanitizado por Angular).                                                                   |
+| Hallazgo                                                                                                          | Motivo                                                                                                                                                                                                                                         |
+| ----------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `EventEmitter` en `core/src/theme/theme-base.ts` en vez de `output()`                                             | Implementa el contrato de CDK `Directionality.change`, que el CDK tipa como `EventEmitter`/`Observable` — no es un patrón pre-signal propio, es la superficie que exige extender esa clase.                                                    |
+| `data-table.component.ts:215`: el effect de `selectionChange` emite una vez en init con selección vacía           | Comportamiento ya cubierto por los tests existentes de `DataTable` (emite `[]` al montar, que es el estado real); no se tocó para no cambiar el contrato observado por los specs portados del Bloque 9 sin una decisión explícita de producto. |
+| URLs de imagen de consumidor (`avatar`, `card-media`, `odontogram` imágenes) cargan cualquier URL que se les pase | Es responsabilidad del consumidor de la librería, igual que `<img src>` en HTML plano — no hay sink de la librería que lo agrave (property binding, sanitizado por Angular).                                                                   |
 
 > **Actualización pre-1.0:** los `@ViewChild` se migraron a `viewChild()`/`viewChild.required()`,
 > el efecto `explicitError` se centralizó en `BipFormControlBase.trackExplicitError()` y la deuda
-> de Prettier ya estaba saldada (`pnpm format:check` en verde). Quedan solo los candidatos a
-> `linkedSignal()` de arriba, por decisión de estilo.
+> de Prettier ya estaba saldada (`pnpm format:check` en verde).
+>
+> **Actualización post-1.0.0:** los candidatos a `linkedSignal()` (`sidebar-submenu`,
+> `time-picker`, `number-input`, `data-table`, `toast-region`) se migraron — **corregido**. Los
+> demás `effect()` de esos componentes se dejaron como están por tener efectos secundarios: Escape del submenú (listener en
+> `document` + foco), overlay y scroll del time-picker, auto-ajuste min/max del time-picker
+> (`onChange` del CVA) y `selectionChange` de data-table (output).
 
 ## Verificación
 

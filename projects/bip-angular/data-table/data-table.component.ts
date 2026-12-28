@@ -8,6 +8,7 @@ import {
   effect,
   inject,
   input,
+  linkedSignal,
   numberAttribute,
   output,
   signal,
@@ -125,9 +126,18 @@ export class BipDataTable<T = Record<string, unknown>> {
 
   private readonly sortKey = signal<string | null>(null);
   private readonly sortDirection = signal<BipDataTableSortDirection>(null);
-  protected readonly currentPage = signal(1);
+  /** Vuelve a la página 1 cuando cambian `data` o la búsqueda; `goToPage` la escribe. */
+  protected readonly currentPage = linkedSignal(() => {
+    this.data();
+    this.searchQuery();
+    return 1;
+  });
   protected readonly searchQuery = signal('');
-  private readonly selectedKeys = signal<Set<string | number>>(new Set());
+  /** Se vacía cuando cambia `data`; las acciones de selección la escriben. */
+  private readonly selectedKeys = linkedSignal<Set<string | number>>(() => {
+    this.data();
+    return new Set();
+  });
   private readonly visibleColumnKeysOverride = signal<Set<string> | null>(null);
   protected readonly colPanelOpen = signal(false);
 
@@ -219,15 +229,6 @@ export class BipDataTable<T = Record<string, unknown>> {
   );
 
   constructor() {
-    effect(() => {
-      this.data();
-      this.searchQuery();
-      untracked(() => this.currentPage.set(1));
-    });
-    effect(() => {
-      this.data();
-      untracked(() => this.selectedKeys.set(new Set()));
-    });
     effect(() => {
       const rows = this.selectedRows();
       untracked(() => this.selectionChange.emit(rows));

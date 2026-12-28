@@ -347,3 +347,26 @@ describe('BipTimePicker — foco y teclado del panel', () => {
     expect(scrolled).toContain(hours.getAttribute('aria-activedescendant'));
   });
 });
+
+describe('BipTimePicker — sincronización del texto con value() (inputMode="text")', () => {
+  it('un cambio externo de value se refleja en el input de texto', async () => {
+    const { rerender } = await render(HostComponent, {
+      componentProperties: { inputMode: 'text' },
+    });
+    await rerender({ componentProperties: { value: '10:15' }, partialUpdate: true });
+    expect(screen.getByRole('textbox')).toHaveValue('10:15');
+  });
+
+  it('un texto inválido se restaura al value vigente al perder el foco', async () => {
+    const { fixture } = await render(HostComponent, {
+      componentProperties: { inputMode: 'text', value: '09:30' },
+    });
+    const user = userEvent.setup();
+    const input = screen.getByRole('textbox');
+    expect(input).toHaveValue('09:30');
+    await user.type(input, 'x');
+    await user.tab();
+    expect(input).toHaveValue('09:30');
+    expect(fixture.componentInstance.value).toBe('09:30');
+  });
+});

@@ -3,7 +3,7 @@ import {
   Component,
   booleanAttribute,
   computed,
-  effect,
+  linkedSignal,
   model,
   numberAttribute,
   signal,
@@ -73,9 +73,9 @@ function parseValue(raw: string): number | null {
  * `value` es `number | null` (CVA) — internamente se edita como texto (`rawValue`) para permitir
  * estados intermedios que `Number()` no resolvería a un número útil todavía (p. ej. "-" solo, o
  * un signo antes del primer dígito); se reconcilia al salir del campo (blur: clamp + formateo a
- * `decimals`). Un `effect()` mantiene `rawValue` sincronizado con `value()` cuando cambia desde
- * fuera (binding inicial, `writeValue`, `set()` externo) — pero nunca mientras el campo tiene
- * foco, para no arrebatarle al usuario lo que está escribiendo.
+ * `decimals`). `rawValue` es un `linkedSignal()` que se mantiene sincronizado con `value()` cuando
+ * cambia desde fuera (binding inicial, `writeValue`, `set()` externo) — pero nunca mientras el
+ * campo tiene foco, para no arrebatarle al usuario lo que está escribiendo.
  */
 @Component({
   selector: 'bip-number-input',
@@ -109,7 +109,20 @@ export class BipNumberInput extends BipFormControlBase implements ControlValueAc
   readonly suffix = ngInput<string>('');
 
   protected readonly focused = signal(false);
-  protected readonly rawValue = signal('');
+  /**
+   * Texto del campo, sincronizado con `value()` cuando cambia desde fuera (binding inicial de
+   * `[(value)]`, `writeValue`, `set()` externo) — salvo mientras el campo tiene foco (no le
+   * arrebata al usuario lo que escribe) o cuando ya representa el mismo número (no pisa un
+   * formateo hecho a mano, p. ej. `decimals` en blur). El usuario lo escribe con `set()`.
+   */
+  protected readonly rawValue = linkedSignal<{ value: number | null; focused: boolean }, string>({
+    source: () => ({ value: this.value(), focused: this.focused() }),
+    computation: ({ value, focused }, previous) => {
+      if (!previous) return value === null ? '' : String(value);
+      if (focused || parseValue(previous.value) === value) return previous.value;
+      return value === null ? '' : String(value);
+    },
+  });
 
   private onChange: (value: number | null) => void = () => {};
 
@@ -171,16 +184,6 @@ export class BipNumberInput extends BipFormControlBase implements ControlValueAc
   constructor() {
     super();
     this.trackExplicitError(this.error, this.errorMessage);
-    // Sincroniza rawValue desde value() cuando cambia desde fuera (binding inicial de
-    // [(value)], writeValue, o un set() externo) — pero nunca mientras el campo tiene foco
-    // (no le arrebata al usuario lo que está escribiendo) ni cuando rawValue ya representa el
-    // mismo número (evita pisar un formateo ya hecho a mano, p. ej. decimals en onBlur).
-    effect(() => {
-      const current = this.value();
-      if (this.focused()) return;
-      if (parseValue(this.rawValue()) === current) return;
-      this.rawValue.set(current === null ? '' : String(current));
-    });
   }
 
   writeValue(value: number | null): void {

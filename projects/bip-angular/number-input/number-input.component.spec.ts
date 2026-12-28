@@ -163,3 +163,34 @@ describe('BipNumberInput', () => {
     expect(screen.getByRole('spinbutton')).toBeDisabled();
   });
 });
+
+describe('BipNumberInput — sincronización del texto con value()', () => {
+  it('un setValue externo actualiza el texto cuando el campo no tiene foco', async () => {
+    const host = new ReactiveFormHostComponent();
+    const { fixture } = await render(ReactiveFormHostComponent, {
+      componentProperties: { control: host.control },
+    });
+    host.control.setValue(7);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(screen.getByRole('spinbutton')).toHaveValue('7');
+
+    host.control.setValue(null);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(screen.getByRole('spinbutton')).toHaveValue('');
+  });
+
+  it('un setValue externo no pisa el texto mientras el campo tiene foco', async () => {
+    const host = new ReactiveFormHostComponent();
+    const { fixture } = await render(ReactiveFormHostComponent, {
+      componentProperties: { control: host.control },
+    });
+    const user = userEvent.setup();
+    await user.type(screen.getByRole('spinbutton'), '5');
+    host.control.setValue(9);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(screen.getByRole('spinbutton')).toHaveValue('5');
+  });
+});
